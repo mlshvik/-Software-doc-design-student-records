@@ -67,8 +67,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
+      - name: Install dependencies (retry on registry errors)
+        run: |
+          for attempt in 1 2 3; do
+            npm install --no-audit --no-fund && exit 0
+            echo "npm install failed (attempt $attempt), retrying..."; sleep $((attempt * 15))
+          done
+          exit 1
       - name: Type check and build
         run: npm run build
       - name: Upload build
