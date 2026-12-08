@@ -33,9 +33,9 @@ export function StudentGrades() {
       )}
       {bySemester.map(([semester, grades]) => {
         const finals = grades.filter((g) => g.finalResult);
-        const avg = finals.length ? finals.reduce((s, g) => s + g.score, 0) / finals.length : 0;
+        const avg = semesterAverage(finals, data.gpa.strategy);
         return (
-          <Card key={semester} title={semester} actions={<span className="muted">середній бал: {formatNumber(avg, 1)}</span>}>
+          <Card key={semester} title={semester} actions={<span className="muted">середній бал: {formatNumber(avg, 2)}</span>}>
             <div className="table-wrap">
               <table className="table">
                 <thead>
@@ -79,4 +79,17 @@ export function StudentGrades() {
       })}
     </>
   );
+}
+
+/**
+ * Середній бал за семестр тією ж формулою, що й загальний бал на сервері
+ * (налаштування gpa.strategy): просте середнє або зважене на кредити ЄКТС.
+ */
+function semesterAverage(finals: { score: number; credits: number }[], strategy: string): number {
+  if (finals.length === 0) return 0;
+  if (strategy === 'CREDIT_WEIGHTED') {
+    const credits = finals.reduce((s, g) => s + g.credits, 0);
+    if (credits > 0) return finals.reduce((s, g) => s + g.score * g.credits, 0) / credits;
+  }
+  return finals.reduce((s, g) => s + g.score, 0) / finals.length;
 }
